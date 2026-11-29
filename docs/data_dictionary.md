@@ -31,7 +31,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 | customers | olist_customers_dataset.csv | 99,441 | One customer record for one order |
 | sellers | olist_sellers_dataset.csv | 3,095 | One seller on the Olist marketplace |
 | products | olist_products_dataset.csv | 32,951 | One product listed for sale |
-| product_category_name_translation | product_category_name_translation.csv | 71 | |
+| product_category_name_translation | product_category_name_translation.csv | 71 | One category name in Portuguese and English |
 | order_payments | olist_order_payments_dataset.csv | 103,886 | |
 | order_reviews | olist_order_reviews_dataset.csv | 99,224 | |
 | geolocation | olist_geolocation_dataset.csv | 1,000,163 | |
@@ -173,6 +173,23 @@ Notes:
 - Products do not store price or seller. Price and seller are on each sale, in order_items.
 
 ## product_category_name_translation
+
+- File: product_category_name_translation.csv
+- Rows: 71
+- Primary key: product_category_name
+- One row is: one product category, in Portuguese and English
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| product_category_name | text | 0 | Category name in Portuguese. Joins to products.product_category_name. | beleza_saude |
+| product_category_name_english | text | 0 | The same category name in English. | health_beauty |
+
+Notes:
+
+- This is a lookup table. It has no IDs and does not link to orders directly. The path is order_items to products to this table.
+- Names use lowercase words joined by underscores in both languages.
+- Products has 73 categories but this table has 71. pc_gamer and portateis_cozinha_e_preparadores_de_alimentos have no translation, so a plain (inner) join drops those products. Use a LEFT JOIN and fall back to the Portuguese name.
+- Products with no category (610) also get no English name.
 
 ## order_payments
 
