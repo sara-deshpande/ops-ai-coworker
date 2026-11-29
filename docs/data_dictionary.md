@@ -32,7 +32,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 | sellers | olist_sellers_dataset.csv | 3,095 | One seller on the Olist marketplace |
 | products | olist_products_dataset.csv | 32,951 | One product listed for sale |
 | product_category_name_translation | product_category_name_translation.csv | 71 | One category name in Portuguese and English |
-| order_payments | olist_order_payments_dataset.csv | 103,886 | |
+| order_payments | olist_order_payments_dataset.csv | 103,886 | One payment part for an order |
 | order_reviews | olist_order_reviews_dataset.csv | 99,224 | |
 | geolocation | olist_geolocation_dataset.csv | 1,000,163 | |
 
@@ -192,6 +192,38 @@ Notes:
 - Products with no category (610) also get no English name.
 
 ## order_payments
+
+- File: olist_order_payments_dataset.csv
+- Rows: 103,886
+- Primary key: order_id + payment_sequential (the two together)
+- One row is: one payment part for an order
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| order_id | text | 0 | The order being paid for. Joins to orders.order_id. | b81ef226f3fe1789b1e8b2acac839d17 |
+| payment_sequential | whole number | 0 | Position of this payment part inside the order: 1, 2, 3 and so on. | 1 |
+| payment_type | text | 0 | How this part was paid. See payment type values below. | credit_card |
+| payment_installments | whole number | 0 | Number of monthly installments the customer chose for this part. 1 means paid at once. | 8 |
+| payment_value | decimal number | 0 | Amount of this payment part, in BRL. This is the full amount, not the amount per installment. | 99.33 |
+
+Payment type values (number of rows):
+
+| payment_type | Rows | Meaning |
+|---|---|---|
+| credit_card | 76,795 | Paid by credit card, often in installments |
+| boleto | 19,784 | Brazilian bank slip, paid at a bank or online |
+| voucher | 5,775 | Paid with a store voucher or gift card |
+| debit_card | 1,529 | Paid by debit card |
+| not_defined | 3 | Payment type not recorded |
+
+Notes:
+
+- One order can have several payment rows. Total paid for an order = sum of payment_value for that order_id.
+- 99,440 orders have payments. One order in the orders table has no payment row.
+- An order can have up to 29 payment parts. This usually means many vouchers.
+- Installments range from 0 to 24. A value of 0 is likely a data error.
+- payment_value ranges from 0.00 to 13,664.08 BRL.
+- Total paid usually equals item prices plus freight from order_items, but can differ slightly (for example because of installment interest).
 
 ## order_reviews
 
