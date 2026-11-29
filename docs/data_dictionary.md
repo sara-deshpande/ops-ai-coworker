@@ -28,7 +28,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 |---|---|---|---|
 | orders | olist_orders_dataset.csv | 99,441 | One order placed by a customer |
 | order_items | olist_order_items_dataset.csv | 112,650 | One item inside an order |
-| customers | olist_customers_dataset.csv | 99,441 | |
+| customers | olist_customers_dataset.csv | 99,441 | One customer record for one order |
 | sellers | olist_sellers_dataset.csv | 3,095 | |
 | products | olist_products_dataset.csv | 32,951 | |
 | product_category_name_translation | product_category_name_translation.csv | 71 | |
@@ -101,6 +101,27 @@ Notes:
 - Prices range from 0.85 to 6,735.00 BRL. One order has up to 21 items.
 
 ## customers
+
+- File: olist_customers_dataset.csv
+- Rows: 99,441
+- Primary key: customer_id
+- One row is: one customer record, created for one order
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| customer_id | text | 0 | ID of this customer record. Each order gets its own customer_id. Joins to orders.customer_id. | 06b8999e2fba1a1fbc88172c00ba8bc7 |
+| customer_unique_id | text | 0 | ID of the real person. The same person has the same customer_unique_id across all their orders. | 861eff4711a542e4b93843c6dd7febb0 |
+| customer_zip_code_prefix | whole number | 0 | First 5 digits of the customer's Brazilian zip code. Joins to geolocation.geolocation_zip_code_prefix. | 14409 |
+| customer_city | text | 0 | Customer's city, in lowercase. | franca |
+| customer_state | text | 0 | Customer's state, as a 2-letter Brazilian state code. | SP |
+
+Notes:
+
+- customer_id and orders match one to one: 99,441 customer records for 99,441 orders.
+- There are 96,096 real people (customer_unique_id). Use customer_unique_id to count customers or find repeat buyers. Using customer_id would count every order as a new customer.
+- Zip prefixes are stored as numbers, so leading zeros are lost. For example, 01037 is stored as 1037. Values range from 1003 to 99990.
+- There are 27 states. The largest are SP (Sao Paulo, 41,746 customers), RJ (Rio de Janeiro, 12,852) and MG (Minas Gerais, 11,635).
+- City names are lowercase and may be missing Portuguese accents.
 
 ## sellers
 
