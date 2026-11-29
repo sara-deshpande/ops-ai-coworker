@@ -29,7 +29,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 | orders | olist_orders_dataset.csv | 99,441 | One order placed by a customer |
 | order_items | olist_order_items_dataset.csv | 112,650 | One item inside an order |
 | customers | olist_customers_dataset.csv | 99,441 | One customer record for one order |
-| sellers | olist_sellers_dataset.csv | 3,095 | |
+| sellers | olist_sellers_dataset.csv | 3,095 | One seller on the Olist marketplace |
 | products | olist_products_dataset.csv | 32,951 | |
 | product_category_name_translation | product_category_name_translation.csv | 71 | |
 | order_payments | olist_order_payments_dataset.csv | 103,886 | |
@@ -124,6 +124,25 @@ Notes:
 - City names are lowercase and may be missing Portuguese accents.
 
 ## sellers
+
+- File: olist_sellers_dataset.csv
+- Rows: 3,095
+- Primary key: seller_id
+- One row is: one seller on the Olist marketplace
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| seller_id | text | 0 | Unique ID of the seller. Joins to order_items.seller_id. | 3442f8959a84dea7ee197c632cb2df15 |
+| seller_zip_code_prefix | whole number | 0 | First 5 digits of the seller's Brazilian zip code. Joins to geolocation.geolocation_zip_code_prefix. | 13023 |
+| seller_city | text | 0 | Seller's city, in lowercase. | campinas |
+| seller_state | text | 0 | Seller's state, as a 2-letter Brazilian state code. | SP |
+
+Notes:
+
+- Sellers do not link to orders directly. To find a seller's orders, go through order_items (order_items.seller_id to sellers.seller_id).
+- Every seller in this table appears in order_items at least once.
+- Zip prefixes are stored as numbers, so leading zeros are lost (same as customers). Values range from 1001 to 99730.
+- There are 23 states. The largest are SP (1,849 sellers), PR (Parana, 349) and MG (244).
 
 ## products
 
