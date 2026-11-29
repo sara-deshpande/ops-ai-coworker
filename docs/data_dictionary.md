@@ -33,7 +33,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 | products | olist_products_dataset.csv | 32,951 | One product listed for sale |
 | product_category_name_translation | product_category_name_translation.csv | 71 | One category name in Portuguese and English |
 | order_payments | olist_order_payments_dataset.csv | 103,886 | One payment part for an order |
-| order_reviews | olist_order_reviews_dataset.csv | 99,224 | |
+| order_reviews | olist_order_reviews_dataset.csv | 99,224 | One customer review linked to an order |
 | geolocation | olist_geolocation_dataset.csv | 1,000,163 | |
 
 ## orders
@@ -226,6 +226,39 @@ Notes:
 - Total paid usually equals item prices plus freight from order_items, but can differ slightly (for example because of installment interest).
 
 ## order_reviews
+
+- File: olist_order_reviews_dataset.csv
+- Rows: 99,224
+- Primary key: review_id + order_id (the two together). review_id alone is not unique.
+- One row is: one customer review linked to one order
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| review_id | text | 0 | ID of the review. The same review_id can appear on more than one order. | 7bc2406110b926393aa56f80a40eba40 |
+| order_id | text | 0 | The order being reviewed. Joins to orders.order_id. | 73fc7af87114b39712e6da79b0a377eb |
+| review_score | whole number | 0 | Customer rating from 1 (worst) to 5 (best). | 4 |
+| review_comment_title | text | 87,656 | Short title of the comment, in Portuguese. Optional. | (empty) |
+| review_comment_message | text | 58,247 | Full comment text, in Portuguese. Optional. | (empty) |
+| review_creation_date | date (stored as text) | 0 | Date the review survey was sent to the customer, usually after delivery. The time part is always 00:00:00. | 2018-01-18 00:00:00 |
+| review_answer_timestamp | date and time (stored as text) | 0 | When the customer submitted the review. | 2018-01-18 21:46:59 |
+
+Score values (number of reviews):
+
+| review_score | Reviews |
+|---|---|
+| 5 | 57,328 |
+| 4 | 19,142 |
+| 3 | 8,179 |
+| 2 | 3,151 |
+| 1 | 11,424 |
+
+Notes:
+
+- review_id is not unique (98,410 distinct values in 99,224 rows). Do not use it alone as a key.
+- 98,673 orders have a review, and some orders have more than one. When joining reviews to orders, an order can appear twice. To get one score per order, take the average or the latest review.
+- Most customers leave only a score. 58,247 reviews have no message and 87,656 have no title.
+- Comments are in Portuguese. They are useful later for text search and sentiment.
+- Scores lean positive: about 58% are 5. A score of 1 or 2 is a strong sign of a problem.
 
 ## geolocation
 
