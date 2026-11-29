@@ -27,7 +27,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 | Table | File | Rows | One row is |
 |---|---|---|---|
 | orders | olist_orders_dataset.csv | 99,441 | One order placed by a customer |
-| order_items | olist_order_items_dataset.csv | 112,650 | |
+| order_items | olist_order_items_dataset.csv | 112,650 | One item inside an order |
 | customers | olist_customers_dataset.csv | 99,441 | |
 | sellers | olist_sellers_dataset.csv | 3,095 | |
 | products | olist_products_dataset.csv | 32,951 | |
@@ -76,6 +76,29 @@ Notes:
 - Dates are text in the CSV. Convert them to dates before comparing or doing math with them.
 
 ## order_items
+
+- File: olist_order_items_dataset.csv
+- Rows: 112,650
+- Primary key: order_id + order_item_id (the two together)
+- One row is: one item inside an order
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| order_id | text | 0 | The order this item belongs to. Joins to orders.order_id. | 00010242fe8c5a6d1ba2dd792cb16214 |
+| order_item_id | whole number | 0 | Position of the item inside its order: 1, 2, 3 and so on. It is not a unique ID by itself. | 1 |
+| product_id | text | 0 | The product sold. Joins to products.product_id. | 4244733e06e7ecb4970a6e2683c13e61 |
+| seller_id | text | 0 | The seller who sold this item. Joins to sellers.seller_id. | 48436dade18ac8b2bce089ec2a041202 |
+| shipping_limit_date | date and time (stored as text) | 0 | Deadline for the seller to hand this item to the shipping company. | 2017-09-19 09:45:35 |
+| price | decimal number | 0 | Price of this one item, in Brazilian reais (BRL). Does not include shipping. | 58.9 |
+| freight_value | decimal number | 0 | Shipping cost charged for this item, in BRL. If an order has several items, the order's shipping is split across them. | 13.29 |
+
+Notes:
+
+- Quantity is not a column. Buying 2 of the same product creates 2 rows (order_item_id 1 and 2). To get quantity, count rows.
+- One order can have items from different sellers. Seller information lives here, not in orders.
+- Item sales for an order = sum of price. Total charged for an order = sum of price + sum of freight_value.
+- 98,666 orders appear here. The remaining orders in the orders table have no items (mostly canceled or unavailable orders).
+- Prices range from 0.85 to 6,735.00 BRL. One order has up to 21 items.
 
 ## customers
 
