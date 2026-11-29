@@ -30,7 +30,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 | order_items | olist_order_items_dataset.csv | 112,650 | One item inside an order |
 | customers | olist_customers_dataset.csv | 99,441 | One customer record for one order |
 | sellers | olist_sellers_dataset.csv | 3,095 | One seller on the Olist marketplace |
-| products | olist_products_dataset.csv | 32,951 | |
+| products | olist_products_dataset.csv | 32,951 | One product listed for sale |
 | product_category_name_translation | product_category_name_translation.csv | 71 | |
 | order_payments | olist_order_payments_dataset.csv | 103,886 | |
 | order_reviews | olist_order_reviews_dataset.csv | 99,224 | |
@@ -145,6 +145,32 @@ Notes:
 - There are 23 states. The largest are SP (1,849 sellers), PR (Parana, 349) and MG (244).
 
 ## products
+
+- File: olist_products_dataset.csv
+- Rows: 32,951
+- Primary key: product_id
+- One row is: one product listed for sale
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| product_id | text | 0 | Unique ID of the product. Joins to order_items.product_id. | 1e9e8ef04dbcff4541ed26657ea517e5 |
+| product_category_name | text | 610 | Product category, in Portuguese. Joins to product_category_name_translation.product_category_name for the English name. | perfumaria |
+| product_name_lenght | decimal number | 610 | Number of characters in the product name. The name itself is not in the dataset. | 40.0 |
+| product_description_lenght | decimal number | 610 | Number of characters in the product description. The description itself is not in the dataset. | 287.0 |
+| product_photos_qty | decimal number | 610 | Number of photos on the product listing. | 1.0 |
+| product_weight_g | decimal number | 2 | Product weight in grams. | 225.0 |
+| product_length_cm | decimal number | 2 | Product length in centimeters. | 16.0 |
+| product_height_cm | decimal number | 2 | Product height in centimeters. | 10.0 |
+| product_width_cm | decimal number | 2 | Product width in centimeters. | 14.0 |
+
+Notes:
+
+- Two column names are misspelled in the source data: product_name_lenght and product_description_lenght ("lenght" instead of "length"). Use the misspelled names exactly as written, or queries will fail.
+- Count and size columns are whole numbers stored as decimals (40.0 means 40). This happens because the columns have missing values.
+- 610 products have no category, name length, description length or photo count. These are usually missing together.
+- There are 73 categories. Two have no English translation: pc_gamer and portateis_cozinha_e_preparadores_de_alimentos.
+- Weights range from 0 to 40,425 grams. 4 products have a weight of 0, which is likely a data error.
+- Products do not store price or seller. Price and seller are on each sale, in order_items.
 
 ## product_category_name_translation
 
