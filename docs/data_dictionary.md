@@ -34,7 +34,7 @@ Types are what pandas reads from the CSV. Dates are stored as text in the CSV.
 | product_category_name_translation | product_category_name_translation.csv | 71 | One category name in Portuguese and English |
 | order_payments | olist_order_payments_dataset.csv | 103,886 | One payment part for an order |
 | order_reviews | olist_order_reviews_dataset.csv | 99,224 | One customer review linked to an order |
-| geolocation | olist_geolocation_dataset.csv | 1,000,163 | |
+| geolocation | olist_geolocation_dataset.csv | 1,000,163 | One map point for a zip code prefix |
 
 ## orders
 
@@ -261,5 +261,26 @@ Notes:
 - Scores lean positive: about 58% are 5. A score of 1 or 2 is a strong sign of a problem.
 
 ## geolocation
+
+- File: olist_geolocation_dataset.csv
+- Rows: 1,000,163
+- Primary key: none. The same zip prefix appears on many rows.
+- One row is: one map point (latitude and longitude) inside a zip code prefix
+
+| Column | Type | Missing | Meaning | Example |
+|---|---|---|---|---|
+| geolocation_zip_code_prefix | whole number | 0 | First 5 digits of a Brazilian zip code. Joins to customers.customer_zip_code_prefix and sellers.seller_zip_code_prefix. | 1037 |
+| geolocation_lat | decimal number | 0 | Latitude of the point. Negative means south of the equator. | -23.545621 |
+| geolocation_lng | decimal number | 0 | Longitude of the point. Negative means west of Greenwich. | -46.639292 |
+| geolocation_city | text | 0 | City name. Spelling can differ between rows for the same city (accents, case). | sao paulo |
+| geolocation_state | text | 0 | 2-letter Brazilian state code. | SP |
+
+Notes:
+
+- There is no unique key. There are 19,015 distinct zip prefixes across 1,000,163 rows, and 261,831 rows are exact duplicates.
+- Never join this table directly to customers or sellers. Each zip prefix matches many rows, so the join multiplies rows. First reduce it to one row per zip prefix (for example, the average latitude and longitude).
+- Some points fall outside Brazil (latitude up to about 45, longitude up to about 121). Brazil is roughly latitude -34 to 5 and longitude -74 to -34. Treat points outside that box as errors.
+- Not every zip prefix is covered: 157 customer prefixes and 7 seller prefixes have no match here. Use a LEFT JOIN.
+- Zip prefixes are stored as numbers, so leading zeros are lost (same as customers and sellers).
 
 ## How the tables connect
