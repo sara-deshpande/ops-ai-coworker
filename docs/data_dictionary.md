@@ -17,6 +17,7 @@ Each table section has:
 - File: the CSV file name
 - Rows: number of rows in the file
 - Primary key: the column (or columns) that make each row unique
+- One row is: what a single row in the table represents
 - Columns: one row per column with its type, missing count, meaning, and an example
 - Notes: quirks to know before using the table
 
