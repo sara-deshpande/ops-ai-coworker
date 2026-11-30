@@ -284,3 +284,42 @@ Notes:
 - Zip prefixes are stored as numbers, so leading zeros are lost (same as customers and sellers).
 
 ## How the tables connect
+
+"One to many" means one row on the left can match many rows on the right.
+
+### Joins
+
+- orders.customer_id = customers.customer_id
+  - One to one. Each order has its own customer record.
+- orders.order_id = order_items.order_id
+  - One to many. One order can have up to 21 items. Some orders have no items.
+- orders.order_id = order_payments.order_id
+  - One to many. One order can have up to 29 payment parts.
+- orders.order_id = order_reviews.order_id
+  - One to many. Most orders have one review, some have more, some have none.
+- order_items.product_id = products.product_id
+  - Many to one. Many items can be the same product.
+- order_items.seller_id = sellers.seller_id
+  - Many to one. Many items can come from the same seller.
+- products.product_category_name = product_category_name_translation.product_category_name
+  - Many to one. 2 categories have no translation, so use a LEFT JOIN.
+- customers.customer_zip_code_prefix = geolocation.geolocation_zip_code_prefix
+  - Many to many. Reduce geolocation to one row per zip prefix first.
+- sellers.seller_zip_code_prefix = geolocation.geolocation_zip_code_prefix
+  - Many to many. Reduce geolocation to one row per zip prefix first.
+
+### Common join paths
+
+- Order to customer: orders, then customers
+- Order to product: orders, then order_items, then products
+- Order to seller: orders, then order_items, then sellers
+- Product to English category: products, then product_category_name_translation
+- Customer to map location: customers, then geolocation (reduced to one row per zip prefix)
+
+### Rules for correct results
+
+- To count real customers, use customers.customer_unique_id, not customer_id.
+- Do not join order_items and order_payments in the same query without first adding each up per order. Both are one to many on order_id, so joining them directly repeats rows and inflates totals.
+- The same applies to order_reviews: add up or pick one review per order before joining.
+- Sellers link to orders only through order_items.
+- Use a LEFT JOIN when the right side may be missing (translation, geolocation, reviews, payments), so rows are not silently dropped.
