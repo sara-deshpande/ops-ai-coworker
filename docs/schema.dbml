@@ -1,0 +1,93 @@
+Table customers {
+  customer_id varchar(32) [pk]
+  customer_unique_id varchar(32) [not null]
+  customer_zip_code_prefix varchar(5)
+  customer_city varchar
+  customer_state varchar(2)
+}
+
+Table orders {
+  order_id varchar(32) [pk]
+  customer_id varchar(32) [not null, unique]
+  order_status varchar
+  order_purchase_timestamp timestamp
+  order_approved_at timestamp
+  order_delivered_carrier_date timestamp
+  order_delivered_customer_date timestamp
+  order_estimated_delivery_date timestamp
+}
+
+Ref: orders.customer_id - customers.customer_id
+
+Table order_items {
+  order_id varchar(32) [not null]
+  order_item_id integer [not null]
+  product_id varchar(32) [not null]
+  seller_id varchar(32) [not null]
+  shipping_limit_date timestamp
+  price numeric(10,2)
+  freight_value numeric(10,2)
+
+  indexes {
+    (order_id, order_item_id) [pk]
+  }
+}
+
+Table products {
+  product_id varchar(32) [pk]
+  product_category_name varchar
+  product_name_length integer
+  product_description_length integer
+  product_photos_qty integer
+  product_weight_g integer
+  product_length_cm integer
+  product_height_cm integer
+  product_width_cm integer
+}
+
+Table product_category_name_translation {
+  product_category_name varchar [pk]
+  product_category_name_english varchar [not null]
+}
+
+Ref: order_items.order_id > orders.order_id
+Ref: order_items.product_id > products.product_id
+
+Ref: products.product_category_name ?>? product_category_name_translation.product_category_name
+
+Table sellers {
+  seller_id varchar(32) [pk]
+  seller_zip_code_prefix varchar(5)
+  seller_city varchar
+  seller_state varchar(2)
+}
+
+Table order_payments {
+  order_id varchar(32) [not null]
+  payment_sequential integer [not null]
+  payment_type varchar
+  payment_installments integer
+  payment_value numeric(10,2)
+
+  indexes {
+    (order_id, payment_sequential) [pk]
+  }
+}
+
+Table order_reviews {
+  review_id varchar(32) [not null]
+  order_id varchar(32) [not null]
+  review_score integer
+  review_comment_title text
+  review_comment_message text
+  review_creation_date timestamp
+  review_answer_timestamp timestamp
+
+  indexes {
+    (review_id, order_id) [pk]
+  }
+}
+
+Ref: order_items.seller_id > sellers.seller_id
+Ref: order_payments.order_id > orders.order_id
+Ref: order_reviews.order_id > orders.order_id
