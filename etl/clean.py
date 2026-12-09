@@ -93,3 +93,16 @@ def clean_product_category_name_translation(df: pd.DataFrame) -> pd.DataFrame:
     df = pd.concat([df, extra_rows], ignore_index=True)
     df = remove_duplicates(df, ["product_category_name"], "product_category_name_translation")
     return df
+
+
+def clean_all(tables: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    clean_tables = {}
+    clean_tables["orders"] = clean_orders(tables["orders"])
+    clean_tables["order_items"] = clean_order_items(tables["order_items"])
+    clean_tables["customers"] = clean_customers(tables["customers"])
+    clean_tables["sellers"] = clean_sellers(tables["sellers"])
+    clean_tables["products"] = clean_products(tables["products"])
+    clean_tables["product_category_name_translation"] = clean_product_category_name_translation(tables["product_category_name_translation"])
+    clean_tables["order_payments"] = clean_order_payments(tables["order_payments"])
+    clean_tables["order_reviews"] = clean_order_reviews(tables["order_reviews"])
+    return clean_tables
