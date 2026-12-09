@@ -15,6 +15,8 @@ Table orders {
   order_delivered_carrier_date timestamp
   order_delivered_customer_date timestamp
   order_estimated_delivery_date timestamp
+  delivery_delay_days integer
+  is_late boolean
 }
 
 Ref: orders.customer_id - customers.customer_id
