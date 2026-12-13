@@ -3,8 +3,12 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import (
     URL,
+    Boolean,
     Column,
+    DateTime,
     Engine,
+    ForeignKey,
+    Integer,
     MetaData,
     String,
     Table,
@@ -37,4 +41,27 @@ customers_table = Table(
     Column("customer_zip_code_prefix", String(5)),
     Column("customer_city", String),
     Column("customer_state", String(2)),
+)
+
+
+# orders: one row per order, linked to one customer
+orders_table = Table(
+    "orders",
+    metadata,
+    Column("order_id", String(32), primary_key=True),
+    Column(
+        "customer_id",
+        String(32),
+        ForeignKey("customers.customer_id"),
+        nullable=False,
+        unique=True,
+    ),
+    Column("order_status", String),
+    Column("order_purchase_timestamp", DateTime),
+    Column("order_approved_at", DateTime),
+    Column("order_delivered_carrier_date", DateTime),
+    Column("order_delivered_customer_date", DateTime),
+    Column("order_estimated_delivery_date", DateTime),
+    Column("delivery_delay_days", Integer),
+    Column("is_late", Boolean),
 )
