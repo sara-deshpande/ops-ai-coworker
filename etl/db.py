@@ -65,3 +65,21 @@ orders_table = Table(
     Column("delivery_delay_days", Integer),
     Column("is_late", Boolean),
 )
+
+# sellers: one row per seller on the marketplace
+sellers_table = Table(
+    "sellers",
+    metadata,
+    Column("seller_id", String(32), primary_key=True),
+    Column("seller_zip_code_prefix", String(5)),
+    Column("seller_city", String),
+    Column("seller_state", String(2)),
+)
+
+# product_category_name_translation: Portuguese category name -> English name
+category_translation_table = Table(
+    "product_category_name_translation",
+    metadata,
+    Column("product_category_name", String, primary_key=True),
+    Column("product_category_name_english", String, nullable=False),
+)
