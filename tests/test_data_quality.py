@@ -19,3 +19,38 @@ def get_number(sql: str) -> int:
 def test_orders_row_count():
     number_of_rows = get_number("SELECT COUNT(*) FROM orders")
     assert number_of_rows == 99441
+
+
+def test_customers_row_count():
+    number_of_rows = get_number("SELECT COUNT(*) FROM customers")
+    assert number_of_rows == 99441
+
+
+def test_sellers_row_count():
+    number_of_rows = get_number("SELECT COUNT(*) FROM sellers")
+    assert number_of_rows == 3095
+
+
+def test_category_translation_row_count():
+    number_of_rows = get_number("SELECT COUNT(*) FROM product_category_name_translation")
+    assert number_of_rows == 74
+
+
+def test_products_row_count():
+    number_of_rows = get_number("SELECT COUNT(*) FROM products")
+    assert number_of_rows == 32951
+
+
+def test_order_items_row_count():
+    number_of_rows = get_number("SELECT COUNT(*) FROM order_items")
+    assert number_of_rows == 112650
+
+
+def test_order_payments_row_count():
+    number_of_rows = get_number("SELECT COUNT(*) FROM order_payments")
+    assert number_of_rows == 103886
+
+
+def test_order_reviews_row_count():
+    number_of_rows = get_number("SELECT COUNT(*) FROM order_reviews")
+    assert number_of_rows == 99224
