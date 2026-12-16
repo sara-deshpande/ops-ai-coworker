@@ -152,3 +152,77 @@ def test_order_reviews_no_duplicate_keys():
         ) AS duplicates
     """)
     assert number_of_duplicates == 0
+
+
+# ---------- 3. Every link points to a real row ----------
+
+def test_every_order_has_a_real_customer():
+    number_of_broken_links = get_number("""
+        SELECT COUNT(*)
+        FROM orders
+        LEFT JOIN customers ON orders.customer_id = customers.customer_id
+        WHERE customers.customer_id IS NULL
+    """)
+    assert number_of_broken_links == 0
+
+
+def test_every_order_item_has_a_real_order():
+    number_of_broken_links = get_number("""
+        SELECT COUNT(*)
+        FROM order_items
+        LEFT JOIN orders ON order_items.order_id = orders.order_id
+        WHERE orders.order_id IS NULL
+    """)
+    assert number_of_broken_links == 0
+
+
+def test_every_order_item_has_a_real_product():
+    number_of_broken_links = get_number("""
+        SELECT COUNT(*)
+        FROM order_items
+        LEFT JOIN products ON order_items.product_id = products.product_id
+        WHERE products.product_id IS NULL
+    """)
+    assert number_of_broken_links == 0
+
+
+def test_every_order_item_has_a_real_seller():
+    number_of_broken_links = get_number("""
+        SELECT COUNT(*)
+        FROM order_items
+        LEFT JOIN sellers ON order_items.seller_id = sellers.seller_id
+        WHERE sellers.seller_id IS NULL
+    """)
+    assert number_of_broken_links == 0
+
+
+def test_every_payment_has_a_real_order():
+    number_of_broken_links = get_number("""
+        SELECT COUNT(*)
+        FROM order_payments
+        LEFT JOIN orders ON order_payments.order_id = orders.order_id
+        WHERE orders.order_id IS NULL
+    """)
+    assert number_of_broken_links == 0
+
+
+def test_every_review_has_a_real_order():
+    number_of_broken_links = get_number("""
+        SELECT COUNT(*)
+        FROM order_reviews
+        LEFT JOIN orders ON order_reviews.order_id = orders.order_id
+        WHERE orders.order_id IS NULL
+    """)
+    assert number_of_broken_links == 0
+
+
+def test_every_product_has_a_real_category():
+    number_of_broken_links = get_number("""
+        SELECT COUNT(*)
+        FROM products
+        LEFT JOIN product_category_name_translation
+            ON products.product_category_name = product_category_name_translation.product_category_name
+        WHERE products.product_category_name IS NOT NULL
+          AND product_category_name_translation.product_category_name IS NULL
+    """)
+    assert number_of_broken_links == 0
