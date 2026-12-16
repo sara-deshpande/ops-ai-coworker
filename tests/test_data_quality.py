@@ -226,3 +226,42 @@ def test_every_product_has_a_real_category():
           AND product_category_name_translation.product_category_name IS NULL
     """)
     assert number_of_broken_links == 0
+
+
+# ---------- 4. Dates make sense ----------
+
+def test_purchase_dates_are_in_the_dataset_range():
+    number_of_bad_rows = get_number("""
+        SELECT COUNT(*)
+        FROM orders
+        WHERE order_purchase_timestamp < '2016-09-04'
+           OR order_purchase_timestamp >= '2018-10-18'
+    """)
+    assert number_of_bad_rows == 0
+
+
+def test_no_delivery_before_purchase():
+    number_of_bad_rows = get_number("""
+        SELECT COUNT(*)
+        FROM orders
+        WHERE order_delivered_customer_date < order_purchase_timestamp
+    """)
+    assert number_of_bad_rows == 0
+
+
+def test_no_estimated_delivery_before_purchase():
+    number_of_bad_rows = get_number("""
+        SELECT COUNT(*)
+        FROM orders
+        WHERE order_estimated_delivery_date < order_purchase_timestamp
+    """)
+    assert number_of_bad_rows == 0
+
+
+def test_no_review_answered_before_it_was_sent():
+    number_of_bad_rows = get_number("""
+        SELECT COUNT(*)
+        FROM order_reviews
+        WHERE review_answer_timestamp < review_creation_date
+    """)
+    assert number_of_bad_rows == 0
