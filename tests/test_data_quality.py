@@ -54,3 +54,101 @@ def test_order_payments_row_count():
 def test_order_reviews_row_count():
     number_of_rows = get_number("SELECT COUNT(*) FROM order_reviews")
     assert number_of_rows == 99224
+
+
+# ---------- 2. No duplicate keys ----------
+
+def test_orders_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT order_id
+            FROM orders
+            GROUP BY order_id
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
+
+
+def test_customers_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT customer_id
+            FROM customers
+            GROUP BY customer_id
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
+
+
+def test_sellers_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT seller_id
+            FROM sellers
+            GROUP BY seller_id
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
+
+
+def test_category_translation_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT product_category_name
+            FROM product_category_name_translation
+            GROUP BY product_category_name
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
+
+
+def test_products_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT product_id
+            FROM products
+            GROUP BY product_id
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
+
+
+def test_order_items_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT order_id, order_item_id
+            FROM order_items
+            GROUP BY order_id, order_item_id
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
+
+
+def test_order_payments_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT order_id, payment_sequential
+            FROM order_payments
+            GROUP BY order_id, payment_sequential
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
+
+
+def test_order_reviews_no_duplicate_keys():
+    number_of_duplicates = get_number("""
+        SELECT COUNT(*) FROM (
+            SELECT review_id, order_id
+            FROM order_reviews
+            GROUP BY review_id, order_id
+            HAVING COUNT(*) > 1
+        ) AS duplicates
+    """)
+    assert number_of_duplicates == 0
