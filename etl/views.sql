@@ -116,3 +116,30 @@ WHERE orders.order_status NOT IN ('canceled', 'unavailable')
 GROUP BY
     DATE_TRUNC('month', orders.order_purchase_timestamp)::date,
     product_category_name_translation.product_category_name_english;
+
+
+-- v_delivery_metrics: one row per month per customer state, with delivery speed and lateness
+-- Month = month of the purchase date. Canceled and unavailable orders are left out
+CREATE OR REPLACE VIEW v_delivery_metrics AS
+SELECT
+    DATE_TRUNC('month', orders.order_purchase_timestamp)::date AS month,
+    customers.customer_state,
+    COUNT(*) AS number_of_orders,
+    COUNT(orders.order_delivered_customer_date) AS number_of_delivered_orders,
+    SUM(CASE WHEN orders.is_late THEN 1 ELSE 0 END) AS number_of_late_orders,
+    ROUND(
+        100.0 * SUM(CASE WHEN orders.is_late THEN 1 ELSE 0 END)
+        / NULLIF(COUNT(orders.order_delivered_customer_date), 0),
+        1
+    ) AS late_percent,
+    ROUND(
+        AVG(orders.order_delivered_customer_date::date - orders.order_purchase_timestamp::date),
+        1
+    ) AS average_delivery_days,
+    ROUND(AVG(orders.delivery_delay_days), 1) AS average_delay_days
+FROM orders
+JOIN customers ON orders.customer_id = customers.customer_id
+WHERE orders.order_status NOT IN ('canceled', 'unavailable')
+GROUP BY
+    DATE_TRUNC('month', orders.order_purchase_timestamp)::date,
+    customers.customer_state;
