@@ -1,7 +1,13 @@
+from pathlib import Path
+
 import pandas as pd
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from etl.db import metadata
+
+
+# The SQL file that creates the 4 analytics views (same folder as this file)
+VIEWS_FILE = Path(__file__).parent / "views.sql"
 
 
 def create_tables(engine: Engine) -> None:
@@ -23,3 +29,20 @@ def load_tables(engine: Engine, clean_tables: dict[str, pd.DataFrame]) -> None:
 
         # Show progress
         print(f"{table.name}: {len(df)} rows loaded")
+
+def drop_views(engine: Engine) -> None:
+    # Delete the 4 views if they exist, so the tables under them can be deleted
+    with engine.begin() as connection:
+        connection.execute(text("DROP VIEW IF EXISTS v_orders_enriched"))
+        connection.execute(text("DROP VIEW IF EXISTS v_seller_performance"))
+        connection.execute(text("DROP VIEW IF EXISTS v_category_sales_monthly"))
+        connection.execute(text("DROP VIEW IF EXISTS v_delivery_metrics"))
+
+
+def create_views(engine: Engine) -> None:
+    # Read all the view SQL from etl/views.sql
+    views_sql = VIEWS_FILE.read_text()
+
+    # Run it, which creates the 4 views
+    with engine.begin() as connection:
+        connection.execute(text(views_sql))
