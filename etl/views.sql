@@ -95,3 +95,24 @@ LEFT JOIN seller_orders ON sellers.seller_id = seller_orders.seller_id
 LEFT JOIN orders ON seller_orders.order_id = orders.order_id
 LEFT JOIN review_scores ON seller_orders.order_id = review_scores.order_id
 GROUP BY sellers.seller_id, sellers.seller_city, sellers.seller_state;
+
+
+-- v_category_sales_monthly: one row per product category per month
+-- Month = month of the purchase date. Canceled and unavailable orders are left out
+CREATE OR REPLACE VIEW v_category_sales_monthly AS
+SELECT
+    DATE_TRUNC('month', orders.order_purchase_timestamp)::date AS month,
+    product_category_name_translation.product_category_name_english AS category,
+    COUNT(DISTINCT orders.order_id) AS number_of_orders,
+    COUNT(*) AS number_of_items,
+    SUM(order_items.price) AS revenue,
+    SUM(order_items.freight_value) AS freight_total
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+JOIN products ON order_items.product_id = products.product_id
+LEFT JOIN product_category_name_translation
+    ON products.product_category_name = product_category_name_translation.product_category_name
+WHERE orders.order_status NOT IN ('canceled', 'unavailable')
+GROUP BY
+    DATE_TRUNC('month', orders.order_purchase_timestamp)::date,
+    product_category_name_translation.product_category_name_english;
