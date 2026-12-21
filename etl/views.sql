@@ -49,3 +49,49 @@ JOIN customers ON orders.customer_id = customers.customer_id
 LEFT JOIN item_totals ON orders.order_id = item_totals.order_id
 LEFT JOIN payment_totals ON orders.order_id = payment_totals.order_id
 LEFT JOIN review_scores ON orders.order_id = review_scores.order_id;
+
+
+-- v_seller_performance: one row per seller, with sales, reviews and delivery performance
+-- Canceled and unavailable orders are left out (they never became real sales)
+CREATE OR REPLACE VIEW v_seller_performance AS
+WITH seller_orders AS (
+    -- One row per seller per order: how many items and how much revenue
+    SELECT
+        order_items.seller_id,
+        order_items.order_id,
+        COUNT(*) AS number_of_items,
+        SUM(order_items.price) AS revenue
+    FROM order_items
+    JOIN orders ON order_items.order_id = orders.order_id
+    WHERE orders.order_status NOT IN ('canceled', 'unavailable')
+    GROUP BY order_items.seller_id, order_items.order_id
+),
+review_scores AS (
+    -- Average review score of each order
+    SELECT
+        order_id,
+        AVG(review_score) AS review_score
+    FROM order_reviews
+    GROUP BY order_id
+)
+SELECT
+    sellers.seller_id,
+    sellers.seller_city,
+    sellers.seller_state,
+    COUNT(seller_orders.order_id) AS number_of_orders,
+    SUM(seller_orders.number_of_items) AS number_of_items,
+    SUM(seller_orders.revenue) AS revenue,
+    ROUND(AVG(review_scores.review_score), 2) AS average_review_score,
+    COUNT(orders.order_delivered_customer_date) AS number_of_delivered_orders,
+    SUM(CASE WHEN orders.is_late THEN 1 ELSE 0 END) AS number_of_late_orders,
+    ROUND(
+        100.0 * SUM(CASE WHEN orders.is_late THEN 1 ELSE 0 END)
+        / NULLIF(COUNT(orders.order_delivered_customer_date), 0),
+        1
+    ) AS late_percent,
+    ROUND(AVG(orders.delivery_delay_days), 1) AS average_delay_days
+FROM sellers
+LEFT JOIN seller_orders ON sellers.seller_id = seller_orders.seller_id
+LEFT JOIN orders ON seller_orders.order_id = orders.order_id
+LEFT JOIN review_scores ON seller_orders.order_id = review_scores.order_id
+GROUP BY sellers.seller_id, sellers.seller_city, sellers.seller_state;
