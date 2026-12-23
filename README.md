@@ -15,7 +15,7 @@ All features above are planned.
 
 ## Demo data
 
-Runs on the public Olist Brazilian e-commerce dataset (about 100k orders), framed as a fictional marketplace called Larkspur Goods. Retail is only the demo domain. Company-specific settings live in `domains/`, so the core code works for other businesses.
+Runs on the public Olist Brazilian e-commerce dataset (about 100k orders), framed as a fictional marketplace called Doorstep. Retail is only the demo domain. Company-specific settings live in `domains/`, so the core code works for other businesses.
 
 ## Tech stack
 
