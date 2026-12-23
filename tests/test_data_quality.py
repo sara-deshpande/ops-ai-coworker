@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import yaml
 from sqlalchemy import text
 
 from etl.db import get_engine
@@ -315,3 +318,18 @@ def test_delivery_metrics_order_count_matches_real_orders():
         WHERE order_status NOT IN ('canceled', 'unavailable')
     """)
     assert view_orders == raw_orders
+
+# ---------- 6. Every evaluation question's SQL runs ----------
+
+def test_every_eval_question_runs():
+    # Load the questions from evals/sql_questions.yaml
+    questions_file = Path(__file__).parent.parent / "evals" / "sql_questions.yaml"
+    questions = yaml.safe_load(questions_file.read_text())
+    assert len(questions) == 20
+
+    # Run each question's SQL and make sure it gives back at least one row
+    with engine.connect() as connection:
+        for question in questions:
+            result = connection.execute(text(question["sql"]))
+            rows = result.fetchall()
+            assert len(rows) > 0, f"{question['id']} returned no rows"
