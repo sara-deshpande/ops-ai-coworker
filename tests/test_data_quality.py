@@ -265,3 +265,53 @@ def test_no_review_answered_before_it_was_sent():
         WHERE review_answer_timestamp < review_creation_date
     """)
     assert number_of_bad_rows == 0
+
+
+# ---------- 5. Views give the same numbers as the raw tables ----------
+
+def test_orders_enriched_has_one_row_per_order():
+    number_of_rows = get_number("SELECT COUNT(*) FROM v_orders_enriched")
+    assert number_of_rows == 99441
+
+
+def test_seller_performance_has_one_row_per_seller():
+    number_of_rows = get_number("SELECT COUNT(*) FROM v_seller_performance")
+    assert number_of_rows == 3095
+
+
+def test_orders_enriched_revenue_matches_order_items():
+    view_revenue = get_number("SELECT SUM(items_total) FROM v_orders_enriched")
+    raw_revenue = get_number("SELECT SUM(price) FROM order_items")
+    assert view_revenue == raw_revenue
+
+
+def test_seller_performance_revenue_matches_real_sales():
+    view_revenue = get_number("SELECT SUM(revenue) FROM v_seller_performance")
+    raw_revenue = get_number("""
+        SELECT SUM(order_items.price)
+        FROM order_items
+        JOIN orders ON order_items.order_id = orders.order_id
+        WHERE orders.order_status NOT IN ('canceled', 'unavailable')
+    """)
+    assert view_revenue == raw_revenue
+
+
+def test_category_sales_revenue_matches_real_sales():
+    view_revenue = get_number("SELECT SUM(revenue) FROM v_category_sales_monthly")
+    raw_revenue = get_number("""
+        SELECT SUM(order_items.price)
+        FROM order_items
+        JOIN orders ON order_items.order_id = orders.order_id
+        WHERE orders.order_status NOT IN ('canceled', 'unavailable')
+    """)
+    assert view_revenue == raw_revenue
+
+
+def test_delivery_metrics_order_count_matches_real_orders():
+    view_orders = get_number("SELECT SUM(number_of_orders) FROM v_delivery_metrics")
+    raw_orders = get_number("""
+        SELECT COUNT(*)
+        FROM orders
+        WHERE order_status NOT IN ('canceled', 'unavailable')
+    """)
+    assert view_orders == raw_orders
